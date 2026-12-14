@@ -499,8 +499,9 @@ current_year_month <- paste0(current_year,"-",current_month)
 pg_roster <- read_excel("Activation Tool Refresh_November 2026.xlsx", sheet = "Refreshed Data")
 
 pg_roster_processed <- pg_roster %>%
+  rename("Epic Dept ID" = `EPIC ID`) %>%
   mutate(NPI = trimws(gsub("'", "", `IT NPI`)),
-         CLINIC_ID = as.numeric(trimws(gsub("'", "", `EPIC ID`)))) %>%
+         CLINIC_ID = as.numeric(trimws(gsub("'", "", `Epic Dept ID`)))) %>%
   mutate(pg_active = 1)
 
 
