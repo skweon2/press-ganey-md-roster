@@ -496,11 +496,11 @@ current_year_month <- paste0(current_year,"-",current_month)
 
 ```{r Data Import, echo = FALSE, warning = FALSE, message = FALSE}
 
-pg_roster <- read_excel("Activation Tool Refresh_October_2026.xlsx", sheet = "Refresh")
+pg_roster <- read_excel("Activation Tool Refresh_November 2026.xlsx", sheet = "Refreshed Data")
 
 pg_roster_processed <- pg_roster %>%
   mutate(NPI = trimws(gsub("'", "", `IT NPI`)),
-         CLINIC_ID = as.numeric(trimws(gsub("'", "", `Epic Dept ID`)))) %>%
+         CLINIC_ID = as.numeric(trimws(gsub("'", "", `EPIC ID`)))) %>%
   mutate(pg_active = 1)
 
 
@@ -627,7 +627,14 @@ prov_type_inc <- c(
 
 
 prov_list <- access_raw_tbl %>%
-  left_join(clarity_ser_tbl %>% select(PROV_ID, PROV_TYPE, PROV_NAME)) %>%
+  left_join(clarity_ser_tbl %>%
+              dplyr::select(PROV_ID, PROV_NAME, PROVIDER_TYPE_C),
+            by = "PROV_ID") %>%
+  left_join(tbl(conn2, "ZC_NOTE_SER") %>%
+              rename("PROV_TYPE" = NAME) %>%
+              dplyr::select(SERVICE_TYPE_C, PROV_TYPE),
+            by = c("PROVIDER_TYPE_C" = "SERVICE_TYPE_C")) %>%
+  # left_join(clarity_ser_tbl %>% select(PROV_ID, PROV_TYPE, PROV_NAME)) %>%
   left_join(clarity_ser_2_tbl %>% select(PROV_ID, NPI)) %>%
   filter(PROV_TYPE %in% prov_type_inc) %>%
   filter(!(SITE %in% c("MSHP", "MS NOW", "OTHER"))) %>%
